@@ -235,6 +235,8 @@ function showContent(title, subtitle, html, counter, canPrev, canNext) {
     chapterCounter.textContent = counter;
     document.getElementById('btnPrev').disabled = !canPrev;
     document.getElementById('btnNext').disabled = !canNext;
+    // בשיעור היומי אין מעבר לשיעור אחר — רק השיעור שנבחר
+    document.querySelector('.chapter-nav').style.display = mode === 'daily' ? 'none' : '';
 
     loader.style.display = 'none';
     emptyState.style.display = 'none';
