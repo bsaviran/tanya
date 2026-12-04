@@ -1533,3 +1533,12 @@ footer {
     .rabbi-tribute { flex: 0 1 auto !important; }
     .rabbi-frame { width: 230px !important; height: 273px !important; }
 }
+
+/* שיעור יומי — כרטיס אחד של היום בלבד */
+.monthly-grid:has(.today-only) { display: flex; justify-content: center; }
+.month-day-card.today-only { width: 100%; max-width: 360px; padding: 16px 12px; }
+.today-only .month-day-num { font-size: 1.3rem !important; }
+.today-only .month-day-range { font-size: 0.95rem !important; margin-top: 4px; }
+.today-only .month-day-count { font-size: 0.72rem !important; margin-top: 6px; }
+.today-only .month-done-progress { font-size: 0.75rem !important; }
+.today-only .today-month-badge { font-size: 0.6rem !important; padding: 2px 8px; }
