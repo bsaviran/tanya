@@ -1518,18 +1518,18 @@ footer {
     #perekBody { font-size: calc(1.4rem * var(--text-scale, 1)); }
 }
 
-/* תמונת בעל התניא — גדולה, כמעט מרובעת, ורואים את כל הזקן */
+/* תמונת בעל התניא — גדולה, מלבנית, ורואים את הספרים ואת כל הזקן */
 .rabbi-frame-outer, .rabbi-glow { border-radius: 32px; }
 .rabbi-frame {
     width: 300px !important;
-    height: 320px !important;
+    height: 356px !important;
     border-radius: 22px;
 }
-.rabbi-frame img { object-position: center 46%; }
+.rabbi-frame img { object-position: center 23%; }
 @media (max-width: 600px) {
-    .rabbi-frame { width: 250px !important; height: 267px !important; }
+    .rabbi-frame { width: 250px !important; height: 297px !important; }
 }
 @media (max-width: 480px) {
     .rabbi-tribute { flex: 0 1 auto !important; }
-    .rabbi-frame { width: 230px !important; height: 245px !important; }
+    .rabbi-frame { width: 230px !important; height: 273px !important; }
 }
