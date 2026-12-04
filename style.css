@@ -1517,3 +1517,19 @@ footer {
 @media (min-width: 601px) {
     #perekBody { font-size: calc(1.4rem * var(--text-scale, 1)); }
 }
+
+/* תמונת בעל התניא — גדולה ומרובעת */
+.rabbi-frame-outer, .rabbi-glow { border-radius: 32px; }
+.rabbi-frame {
+    width: 300px !important;
+    height: 300px !important;
+    border-radius: 22px;
+}
+.rabbi-frame img { object-position: center 22%; }
+@media (max-width: 600px) {
+    .rabbi-frame { width: 250px !important; height: 250px !important; }
+}
+@media (max-width: 480px) {
+    .rabbi-tribute { flex: 0 1 auto !important; }
+    .rabbi-frame { width: 230px !important; height: 230px !important; }
+}
