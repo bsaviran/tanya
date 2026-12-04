@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ספר התניא</title>
+    <meta property="og:description" content="לימוד ספר התניא ושיעור תניא יומי בממשק נוח ונקי.">
+    <link rel="icon" type="image/png" href="favicon.png?v=1">
+
+    <!-- PWA - אייקון מסך הבית -->
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="תניא">
+    <meta name="theme-color" content="#0a1628">
+    <!-- החלת מצב בהיר/כהה לפני הציור, כדי שלא יהבהב -->
+    <script>
+        try {
+            if (localStorage.getItem('tanya_theme') === 'light') {
+                document.documentElement.dataset.theme = 'light';
+                document.querySelector('meta[name="theme-color"]').content = '#f9fafb';
+            }
+        } catch (e) {}
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@300;400;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="images/rebbe.jpg?v=2">
+    <link rel="preload" as="image" href="images/rav-abergel.jpg?v=2">
+    <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+    <header>
+        <div class="header-inner">
+            <div class="logo" onclick="goHome()" role="button" tabindex="0" title="לעמוד הראשי" aria-label="לעמוד הראשי">
+                <div class="logo-icon">ת</div>
+                <div class="logo-text">
+                    ספר התניא
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-whatsapp" onclick="shareToWhatsapp()" title="שתף בוואטסאפ">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.06 3.973L0 16l4.104-1.076a7.858 7.858 0 0 0 3.888 1.02h.003c4.365 0 7.923-3.559 7.927-7.928a7.905 7.905 0 0 0-2.32-5.69zM7.994 14.52a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
+                    </svg>
+                </button>
+                <button class="btn-theme" id="btnTheme" onclick="toggleTheme()" title="מצב בהיר / כהה">☀️</button>
+                <button class="btn-random" id="btnToday" onclick="openToday()">📅 שיעור היום</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Rabbis Tribute -->
+        <div class="rabbis-row">
+
+            <!-- Lubavitcher Rebbe -->
+            <div class="rabbi-tribute">
+                <div class="rabbi-frame-outer">
+                    <div class="rabbi-glow"></div>
+                    <div class="rabbi-frame">
+                        <img src="images/rebbe.jpg?v=2" fetchpriority="high" decoding="sync" alt="הרבי מלובביץ זצוק&quot;ל" />
+                    </div>
+                </div>
+                <div class="rabbi-ornament">
+                    <div class="rabbi-ornament-line right"></div>
+                    <span class="rabbi-ornament-star">✦</span>
+                    <div class="rabbi-ornament-line left"></div>
+                </div>
+                <div class="rabbi-name" style="font-size:1.15rem;">רבי מנחם מענדל<br class="br-mobile"> שניאורסון</div>
+                <div class="rabbi-sub">לכבוד נשמתו הקדושה</div>
+                <div class="rabbi-zl">זצוק"ל</div>
+            </div>
+
+            <!-- Rabbi Yoram -->
+            <div class="rabbi-tribute">
+                <div class="rabbi-frame-outer">
+                    <div class="rabbi-glow"></div>
+                    <div class="rabbi-frame">
+                        <img src="images/rav-abergel.jpg?v=2" fetchpriority="high" decoding="sync" alt="הרב יורם מיכאל אברג'ל זצוק&quot;ל" />
+                    </div>
+                </div>
+                <div class="rabbi-ornament">
+                    <div class="rabbi-ornament-line right"></div>
+                    <span class="rabbi-ornament-star">✦</span>
+                    <div class="rabbi-ornament-line left"></div>
+                </div>
+                <div class="rabbi-name" style="font-size:1.15rem;">הרב יורם מיכאל<br class="br-mobile"> אברג'ל</div>
+                <div class="rabbi-sub">לכבוד נשמתו הקדושה</div>
+                <div class="rabbi-zl">זצוק"ל</div>
+            </div>
+
+        </div>
+
+        <!-- Quote Banner -->
+        <div class="quote-banner animate-in">
+            <div class="quote-shimmer"></div>
+            <div class="quote-marks">❝</div>
+            <div class="quote-attribution">ספר התניא · שער הספר</div>
+            <div class="quote-text">כִּי קָרוֹב אֵלֶיךָ הַדָּבָר מְאֹד,<br>בְּפִיךָ וּבִלְבָבְךָ לַעֲשׂוֹתוֹ</div>
+            <div class="quote-source">— דברים ל, יד</div>
+        </div>
+
+        <!-- Tab Switch -->
+        <div class="reading-tabs">
+            <button class="reading-tab active" id="tabGeneral" onclick="switchTab('general')">📖 קריאה כללית</button>
+            <button class="reading-tab" id="tabDaily" onclick="switchTab('daily')">📅 שיעור יומי</button>
+        </div>
+
+        <!-- === DAILY SECTION (חת"ת) === -->
+        <div class="reading-section" id="sectionDaily">
+            <div class="monthly-section">
+                <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:1.2rem;">
+                    <p class="daily-label" style="margin-bottom:0;" id="dailyLabel">✦ שיעור תניא יומי · לפי חלוקת חת"ת ✦</p>
+                    <button class="btn-clear-reads" onclick="clearDailyReads()"> נקה סימונים</button>
+                </div>
+                <div class="monthly-grid" id="monthlyGrid"></div>
+            </div>
+        </div>
+
+        <!-- === GENERAL SECTION (all chapters) === -->
+        <div class="reading-section active" id="sectionGeneral">
+            <div class="general-section">
+                <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:1.2rem;">
+                    <p class="daily-label" style="margin-bottom:0;">✦ קריאה כללית · כל ספר התניא ✦</p>
+                    <button class="btn-clear-reads" onclick="clearGeneralReads()"> נקה סימונים</button>
+                </div>
+                <div class="general-progress" id="generalProgress"></div>
+                <div class="general-progress-track"><div class="general-progress-fill" id="generalProgressFill"></div></div>
+                <div id="generalParts"></div>
+            </div>
+        </div>
+
+        <div class="ornament-divider"><span>✦ ✦ ✦</span></div>
+
+        <!-- Selector -->
+        <div class="selector-section">
+            <p class="selector-label">✦ בחר פרק ✦</p>
+            <div class="selector-wrapper">
+                <select id="perekSelect" onchange="openUnit(+this.value)"></select>
+            </div>
+        </div>
+
+        <div class="ornament-divider"><span>✦ ✦ ✦</span></div>
+
+        <!-- Loader -->
+        <div id="loader">
+            <div class="loader-spinner"></div>
+            <p class="loader-text">טוען...</p>
+        </div>
+
+        <!-- Chapter Card -->
+        <div class="chapter-card" id="chapterCard">
+            <div class="card-topbar"></div>
+            <div class="card-inner">
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">📖</div>
+                    <div class="empty-text">בחר פרק מהרשימה למעלה<br>או את שיעור היום</div>
+                    <div class="empty-hint">ליקוטי אמרים · שער היחוד והאמונה · אגרת התשובה · אגרת הקודש · קונטרס אחרון</div>
+                </div>
+                <div id="chapterContent" style="display:none;">
+                    <h2 id="perekTitle"></h2>
+                    <p class="chapter-subtitle" id="chapterSubtitle"></p>
+                    <div class="text-tools">
+                        <button class="tool-btn" id="btnTextSmaller" onclick="changeTextScale(-1)" aria-label="הקטן טקסט" title="הקטן טקסט">א-</button>
+                        <button class="tool-btn" id="btnTextBigger" onclick="changeTextScale(1)" aria-label="הגדל טקסט" title="הגדל טקסט">א+</button>
+                    </div>
+                    <div id="perekBody"></div>
+                    <div class="mark-read-wrap">
+                        <button class="btn-mark-read" id="btnMarkRead" onclick="toggleRead()">
+                            <span id="markReadIcon">☐</span>
+                            <span id="markReadText">למדתי</span>
+                        </button>
+                    </div>
+                    <div class="chapter-nav">
+                        <button class="nav-btn" id="btnPrev" onclick="navigate(-1)">הקודם ◀</button>
+                        <span class="chapter-counter" id="chapterCounter"></span>
+                        <button class="nav-btn" id="btnNext" onclick="navigate(1)">▶ הבא</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p class="footer-text">© כל הזכויות שמורות ל<span> bsaviran </span> · ספר התניא</p>
+        <p class="footer-text footer-credit">נוסח הטקסט: הוצאת קה"ת, באדיבות ספריא (CC BY-NC)</p>
+    </footer>
+
+    <script src="app.js?v=1"></script>
+</body>
+</html>
