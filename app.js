@@ -148,7 +148,7 @@ function saveSet(key, set) {
 // =====================
 // טאבים
 // =====================
-function switchTab(tab) {
+function switchTab(tab, fromTabButton) {
     document.getElementById('tabGeneral').classList.toggle('active', tab === 'general');
     document.getElementById('tabDaily').classList.toggle('active', tab === 'daily');
     document.getElementById('sectionGeneral').classList.toggle('active', tab === 'general');
@@ -157,6 +157,8 @@ function switchTab(tab) {
     const hide = tab === 'daily' ? 'none' : '';
     document.querySelector('.selector-section').style.display = hide;
     document.querySelectorAll('.ornament-divider')[1].style.display = hide;
+    // לחיצה על לשונית השיעור היומי מציגה מיד את השיעור של היום (בלי לגלול למטה)
+    if (fromTabButton && tab === 'daily' && TANYA && mode !== 'daily') openDay(todayHeb.d, true);
 }
 
 // =====================
@@ -232,7 +234,7 @@ function buildMonthlyGrid() {
 // =====================
 // תצוגת טקסט
 // =====================
-function showContent(title, subtitle, html, counter, canPrev, canNext) {
+function showContent(title, subtitle, html, counter, canPrev, canNext, noScroll) {
     perekTitle.textContent = title;
     chapterSubtitle.textContent = subtitle;
     perekBody.innerHTML = html;
@@ -249,7 +251,7 @@ function showContent(title, subtitle, html, counter, canPrev, canNext) {
     void chapterContent.offsetWidth;
     chapterContent.classList.add('animate-in');
     updateMarkReadBtn();
-    document.getElementById('chapterCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!noScroll) document.getElementById('chapterCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 const para = html => `<p>${html}</p>`;
@@ -266,7 +268,7 @@ function openUnit(u) {
     refreshHighlights();
 }
 
-function openDay(day) {
+function openDay(day, noScroll) {
     if (!TANYA) return;
     switchTab('daily');
     mode = 'daily';
@@ -284,7 +286,7 @@ function openDay(day) {
     });
     const monthName = HEB.monthName(s.h.y, s.h.m);
     showContent('שיעור יומי', `${toGematria(day)} ${monthName}${day === todayHeb.d ? ' · היום' : ''}`, html,
-        `${toGematria(day)} ${monthName}`, day > 1, day < todayHeb.len);
+        `${toGematria(day)} ${monthName}`, day > 1, day < todayHeb.len, noScroll);
     refreshHighlights();
 }
 
