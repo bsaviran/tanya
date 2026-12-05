@@ -412,9 +412,9 @@ document.querySelector('.logo').addEventListener('keydown', e => {
 
 function shareUrl() {
     const base = window.location.origin + window.location.pathname;
-    if (mode === 'daily' && currentDay) return `${base}?today=1`;
-    if (currentUnit >= 0) return `${base}?perek=${TANYA.units[currentUnit].k}`;
-    return base;
+    // משיעור יומי — הקישור פותח את שיעור היום; מקריאה כללית — את העמוד הראשי
+    const inDaily = document.getElementById('sectionDaily').classList.contains('active');
+    return inDaily ? `${base}?today=1` : base;
 }
 
 function shareToWhatsapp() {
