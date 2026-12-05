@@ -18,7 +18,8 @@ const chapterSubtitle = document.getElementById('chapterSubtitle');
 let TANYA = null;
 let mode = 'general';      // 'general' — פרק שלם, 'daily' — שיעור יומי
 let currentUnit = -1;      // אינדקס היחידה הפתוחה (קריאה כללית)
-let currentDay = 0;        // יום בחודש העברי של השיעור הפתוח (שיעור יומי)
+let currentIdx = -1;       // אינדקס היום הפתוח בשנת חת"ת (שיעור יומי)
+let viewMonth = 0;         // החודש המוצג בלוח השיעור היומי
 
 // =====================
 // גימטריה
@@ -102,10 +103,48 @@ function cycleType(h) {
 const todayDate = new Date();
 const todayHeb = HEB.fromDate(todayDate);
 
-// השיעור ליום מסוים בחודש העברי הנוכחי: {start:[u,p], end:[u,p] | null, h}
-function shiurForDay(day) {
-    const date = addDays(todayDate, day - todayHeb.d);
-    const h = HEB.fromDate(date);
+// שנת חת"ת הנוכחית: מיט כסלו עד יח כסלו בשנה שאחריה
+// CYCLE: [{date, h}] לכל יום בשנה; CYCLE_MONTHS: [{y, m, idx:[...]}] לתצוגה לפי חודשים
+const CYCLE = (() => {
+    let start = todayDate;
+    for (let i = 0; i < 400; i++) {
+        const h = HEB.fromDate(start);
+        if (h.m === 9 && h.d === 19) break;
+        start = addDays(start, -1);
+    }
+    const days = [];
+    for (let date = start, i = 0; i < 400; i++, date = addDays(date, 1)) {
+        const h = HEB.fromDate(date);
+        if (i > 0 && h.m === 9 && h.d === 19) break;
+        days.push({ date, h });
+    }
+    return days;
+})();
+const cycleYear = CYCLE[0].h.y;
+const todayIdx = CYCLE.findIndex(x => x.h.y === todayHeb.y && x.h.m === todayHeb.m && x.h.d === todayHeb.d);
+const CYCLE_MONTHS = [];
+CYCLE.forEach((x, i) => {
+    const last = CYCLE_MONTHS[CYCLE_MONTHS.length - 1];
+    if (last && last.y === x.h.y && last.m === x.h.m) last.idx.push(i);
+    else CYCLE_MONTHS.push({ y: x.h.y, m: x.h.m, idx: [i] });
+});
+const monthOfIdx = i => CYCLE_MONTHS.findIndex(mo => mo.idx.includes(i));
+viewMonth = monthOfIdx(todayIdx);
+
+// שנה בגימטריה, למשל 5787 → תשפ"ז
+function yearGematria(y) {
+    let n = y % 1000, s = '';
+    while (n >= 400) { s += 'ת'; n -= 400; }
+    if (n >= 300) { s += 'ש'; n -= 300; }
+    if (n >= 200) { s += 'ר'; n -= 200; }
+    if (n >= 100) { s += 'ק'; n -= 100; }
+    if (n) s += toGematria(n);
+    return s.length > 1 ? s.slice(0, -1) + '"' + s.slice(-1) : s + "'";
+}
+
+// השיעור ליום בשנת חת"ת: {start:[u,p], end:[u,p] | null, h}
+function shiurForIdx(i) {
+    const { date, h } = CYCLE[i];
     const hn = HEB.fromDate(addDays(date, 1));
     const type = cycleType(h);
     const start = TANYA.sched[type][`${h.m}-${h.d}`];
@@ -136,7 +175,8 @@ function unitLabel(u) {
 // שמירת התקדמות
 // =====================
 const generalKey = 'tanya_general_read';
-const dailyKey = `tanya_daily_read_${todayHeb.y}_${todayHeb.m}`;
+const dailyKey = `tanya_daily_read_cycle_${cycleYear}`;
+const dayKey = i => `${CYCLE[i].h.m}-${CYCLE[i].h.d}`; // ייחודי בתוך שנת חת"ת
 function getSet(key) {
     try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); }
     catch { return new Set(); }
@@ -158,7 +198,7 @@ function switchTab(tab, fromTabButton) {
     document.querySelector('.selector-section').style.display = hide;
     document.querySelectorAll('.ornament-divider')[1].style.display = hide;
     // לחיצה על לשונית השיעור היומי מציגה מיד את השיעור של היום (בלי לגלול למטה)
-    if (fromTabButton && tab === 'daily' && TANYA && mode !== 'daily') openDay(todayHeb.d, true);
+    if (fromTabButton && tab === 'daily' && TANYA && mode !== 'daily') openDay(todayIdx, true);
 }
 
 // =====================
@@ -204,31 +244,41 @@ function updateGeneralProgress() {
 }
 
 // =====================
-// שיעור יומי — רשת ימי החודש העברי הנוכחי
+// שיעור יומי — לוח חודשי של שנת חת"ת, עם מעבר בין חודשים
 // =====================
 function buildMonthlyGrid() {
     const grid = document.getElementById('monthlyGrid');
     const set = getSet(dailyKey);
-    document.getElementById('dailyLabel').textContent =
-        `✦ שיעור תניא יומי · חודש ${HEB.monthName(todayHeb.y, todayHeb.m)} ✦`;
+    const mo = CYCLE_MONTHS[viewMonth];
+    document.getElementById('dailyLabel').textContent = `✦ שיעור תניא יומי · לשנת ${yearGematria(cycleYear)} ✦`;
+    document.getElementById('monthTitle').textContent = `${HEB.monthName(mo.y, mo.m)} ${yearGematria(mo.y)}`;
+    document.getElementById('btnMonthPrev').disabled = viewMonth === 0;
+    document.getElementById('btnMonthNext').disabled = viewMonth === CYCLE_MONTHS.length - 1;
     grid.innerHTML = '';
-    for (let day = 1; day <= todayHeb.len; day++) {
-        const s = shiurForDay(day);
-        const isToday = day === todayHeb.d;
+    mo.idx.forEach(i => {
+        const s = shiurForIdx(i);
+        const isToday = i === todayIdx;
         const unit = TANYA.units[s.start[0]];
         const card = document.createElement('div');
-        card.className = 'month-day-card' + (isToday ? ' today-month' : '') + (mode === 'daily' && day === currentDay ? ' selected' : '');
-        card.dataset.day = day;
+        card.className = 'month-day-card' + (isToday ? ' today-month' : '') + (mode === 'daily' && i === currentIdx ? ' selected' : '');
+        card.dataset.idx = i;
         card.innerHTML = `
             ${isToday ? '<div class="today-month-badge">היום</div>' : ''}
-            <div class="month-day-num" style="${isToday ? 'margin-top:14px' : ''}">${toGematria(day)}</div>
+            <div class="month-day-num" style="${isToday ? 'margin-top:14px' : ''}">${toGematria(s.h.d)}</div>
             <div class="month-day-range">${unit.t}</div>
             <div class="month-day-count">${TANYA.parts[unit.part].name}</div>
-            <div class="month-done-progress ${set.has(day) ? 'has-progress' : ''}">✓ נלמד</div>
+            <div class="month-done-progress ${set.has(dayKey(i)) ? 'has-progress' : ''}">✓ נלמד</div>
         `;
-        card.onclick = () => openDay(day);
+        card.onclick = () => openDay(i);
         grid.appendChild(card);
-    }
+    });
+}
+
+function changeMonth(dir) {
+    const next = viewMonth + dir;
+    if (next < 0 || next >= CYCLE_MONTHS.length) return;
+    viewMonth = next;
+    buildMonthlyGrid();
 }
 
 // =====================
@@ -268,12 +318,13 @@ function openUnit(u) {
     refreshHighlights();
 }
 
-function openDay(day, noScroll) {
-    if (!TANYA) return;
-    switchTab('daily');
+function openDay(i, noScroll) {
+    if (!TANYA || !CYCLE[i]) return;
     mode = 'daily';
-    currentDay = day;
-    const s = shiurForDay(day);
+    switchTab('daily');
+    currentIdx = i;
+    if (monthOfIdx(i) !== viewMonth) { viewMonth = monthOfIdx(i); buildMonthlyGrid(); }
+    const s = shiurForIdx(i);
     const paras = shiurParagraphs(s);
     let html = '', lastU = -1;
     paras.forEach(({ u, p, html: h }) => {
@@ -284,29 +335,23 @@ function openDay(day, noScroll) {
         }
         html += para(h);
     });
-    const monthName = HEB.monthName(s.h.y, s.h.m);
-    showContent('שיעור יומי', `${toGematria(day)} ${monthName}${day === todayHeb.d ? ' · היום' : ''}`, html,
-        `${toGematria(day)} ${monthName}`, day > 1, day < todayHeb.len, noScroll);
+    const dateText = `${toGematria(s.h.d)} ${HEB.monthName(s.h.y, s.h.m)}`;
+    showContent('שיעור יומי', `${dateText}${i === todayIdx ? ' · היום' : ''}`, html, dateText, false, false, noScroll);
     refreshHighlights();
 }
 
-function openToday() { openDay(todayHeb.d); }
+function openToday() { openDay(todayIdx); }
 
 function refreshHighlights() {
     document.querySelectorAll('.general-chapter-btn').forEach(b =>
         b.classList.toggle('reading', mode === 'general' && +b.dataset.unit === currentUnit));
     document.querySelectorAll('.month-day-card').forEach(c =>
-        c.classList.toggle('selected', mode === 'daily' && +c.dataset.day === currentDay));
-    document.getElementById('btnToday').hidden = mode === 'daily' && currentDay === todayHeb.d;
+        c.classList.toggle('selected', mode === 'daily' && +c.dataset.idx === currentIdx));
+    document.getElementById('btnToday').hidden = mode === 'daily' && currentIdx === todayIdx;
 }
 
 function navigate(dir) {
-    if (mode === 'daily') {
-        const d = currentDay + dir;
-        if (d >= 1 && d <= todayHeb.len) openDay(d);
-    } else {
-        openUnit(currentUnit + dir);
-    }
+    if (mode !== 'daily') openUnit(currentUnit + dir);
 }
 
 // =====================
@@ -314,7 +359,7 @@ function navigate(dir) {
 // =====================
 function isCurrentRead() {
     return mode === 'daily'
-        ? getSet(dailyKey).has(currentDay)
+        ? getSet(dailyKey).has(dayKey(currentIdx))
         : currentUnit >= 0 && getSet(generalKey).has(TANYA.units[currentUnit].k);
 }
 
@@ -328,7 +373,8 @@ function updateMarkReadBtn() {
 function toggleRead() {
     if (mode === 'daily') {
         const s = getSet(dailyKey);
-        s.has(currentDay) ? s.delete(currentDay) : s.add(currentDay);
+        const k = dayKey(currentIdx);
+        s.has(k) ? s.delete(k) : s.add(k);
         saveSet(dailyKey, s);
         buildMonthlyGrid();
     } else {
@@ -350,7 +396,7 @@ function clearGeneralReads() {
 }
 
 function clearDailyReads() {
-    if (!confirm('למחוק את כל סימוני השיעור היומי בחודש זה?')) return;
+    if (!confirm('למחוק את כל סימוני השיעור היומי בשנה זו?')) return;
     localStorage.removeItem(dailyKey);
     buildMonthlyGrid();
     if (chapterContent.style.display !== 'none') updateMarkReadBtn();

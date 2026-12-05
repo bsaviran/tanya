@@ -26,7 +26,7 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@300;400;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="images/alter-rebbe.jpg?v=3">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -91,8 +91,13 @@
         <div class="reading-section" id="sectionDaily">
             <div class="monthly-section">
                 <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:1.2rem;">
-                    <p class="daily-label" style="margin-bottom:0;" id="dailyLabel">✦ שיעור תניא יומי · לפי חלוקת חת"ת ✦</p>
+                    <p class="daily-label" style="margin-bottom:0;" id="dailyLabel">✦ שיעור תניא יומי ✦</p>
                     <button class="btn-clear-reads" onclick="clearDailyReads()"> נקה סימונים</button>
+                </div>
+                <div class="month-nav">
+                    <button class="month-nav-btn" id="btnMonthPrev" onclick="changeMonth(-1)" aria-label="החודש הקודם" title="החודש הקודם">›</button>
+                    <div class="month-nav-title" id="monthTitle"></div>
+                    <button class="month-nav-btn" id="btnMonthNext" onclick="changeMonth(1)" aria-label="החודש הבא" title="החודש הבא">‹</button>
                 </div>
                 <div class="monthly-grid" id="monthlyGrid"></div>
             </div>
@@ -166,6 +171,6 @@
         <p class="footer-text">© כל הזכויות שמורות ל<span> bsaviran </span> · ספר התניא</p>
     </footer>
 
-    <script src="app.js?v=9"></script>
+    <script src="app.js?v=10"></script>
 </body>
 </html>

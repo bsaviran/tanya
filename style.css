@@ -1533,3 +1533,39 @@ footer {
     .rabbi-tribute { flex: 0 1 auto !important; }
     .rabbi-frame { width: 230px !important; height: 273px !important; }
 }
+
+/* מעבר בין חודשים בלוח השיעור היומי */
+.month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 1rem;
+}
+.month-nav-title {
+    font-family: 'Noto Serif Hebrew', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    min-width: 150px;
+    text-align: center;
+}
+.month-nav-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.35);
+    color: var(--gold);
+    font-size: 1.6rem;
+    line-height: 1;
+    padding-bottom: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.month-nav-btn:hover:not(:disabled) { background: var(--gold); color: var(--deep); }
+.month-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+@media (max-width: 480px) {
+    .month-nav-title { font-size: 1.05rem; min-width: 120px; }
+    .month-nav-btn { width: 36px; height: 36px; font-size: 1.4rem; }
+}
