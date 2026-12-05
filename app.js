@@ -418,10 +418,8 @@ function shareUrl() {
 }
 
 function shareToWhatsapp() {
-    let what = 'ספר התניא';
-    if (mode === 'daily' && currentDay) what = 'שיעור התניא היומי';
-    else if (currentUnit >= 0) what = `תניא, ${unitLabel(currentUnit)}`;
-    const text = `מזמין אותך ללמוד תניא איתי: ${what}\n${shareUrl()}`;
+    // נשלח רק הקישור, בלי טקסט נלווה
+    const text = shareUrl();
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 }
 
