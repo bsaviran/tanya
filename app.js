@@ -153,6 +153,10 @@ function switchTab(tab) {
     document.getElementById('tabDaily').classList.toggle('active', tab === 'daily');
     document.getElementById('sectionGeneral').classList.toggle('active', tab === 'general');
     document.getElementById('sectionDaily').classList.toggle('active', tab === 'daily');
+    // בלשונית השיעור היומי אין בחירת פרק
+    const hide = tab === 'daily' ? 'none' : '';
+    document.querySelector('.selector-section').style.display = hide;
+    document.querySelectorAll('.ornament-divider')[1].style.display = hide;
 }
 
 // =====================
