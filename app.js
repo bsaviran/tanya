@@ -153,16 +153,6 @@ function switchTab(tab) {
     document.getElementById('tabDaily').classList.toggle('active', tab === 'daily');
     document.getElementById('sectionGeneral').classList.toggle('active', tab === 'general');
     document.getElementById('sectionDaily').classList.toggle('active', tab === 'daily');
-    // בשיעור היומי אין בחירת פרק — רק השיעור של היום
-    document.querySelector('.selector-section').style.display = tab === 'daily' ? 'none' : '';
-    document.querySelectorAll('.ornament-divider')[1].style.display = tab === 'daily' ? 'none' : '';
-    if (tab === 'general' && mode === 'daily') {
-        chapterContent.style.display = 'none';
-        emptyState.style.display = 'block';
-        mode = 'general';
-        refreshHighlights();
-    }
-    if (tab === 'daily' && TANYA && mode !== 'daily') openToday();
 }
 
 // =====================
@@ -211,26 +201,28 @@ function updateGeneralProgress() {
 // שיעור יומי — רשת ימי החודש העברי הנוכחי
 // =====================
 function buildMonthlyGrid() {
-    // מוצג רק השיעור של היום — אין מעבר לימים אחרים
     const grid = document.getElementById('monthlyGrid');
     const set = getSet(dailyKey);
-    const day = todayHeb.d;
-    const s = shiurForDay(day);
-    const first = TANYA.units[s.start[0]];
-    const paras = shiurParagraphs(s);
-    const last = TANYA.units[paras[paras.length - 1].u];
-    const range = first === last ? first.t : `${first.t} – ${last.t}`;
     document.getElementById('dailyLabel').textContent =
-        `✦ שיעור תניא יומי · ${toGematria(day)} ${HEB.monthName(todayHeb.y, todayHeb.m)} ✦`;
-    grid.innerHTML = `
-        <div class="month-day-card today-month today-only">
-            <div class="today-month-badge">היום</div>
-            <div class="month-day-num" style="margin-top:14px">${toGematria(day)} ${HEB.monthName(todayHeb.y, todayHeb.m)}</div>
-            <div class="month-day-range">${TANYA.parts[first.part].name} · ${range}</div>
-            <div class="month-day-count">לחץ לפתיחת השיעור</div>
+        `✦ שיעור תניא יומי · חודש ${HEB.monthName(todayHeb.y, todayHeb.m)} ✦`;
+    grid.innerHTML = '';
+    for (let day = 1; day <= todayHeb.len; day++) {
+        const s = shiurForDay(day);
+        const isToday = day === todayHeb.d;
+        const unit = TANYA.units[s.start[0]];
+        const card = document.createElement('div');
+        card.className = 'month-day-card' + (isToday ? ' today-month' : '') + (mode === 'daily' && day === currentDay ? ' selected' : '');
+        card.dataset.day = day;
+        card.innerHTML = `
+            ${isToday ? '<div class="today-month-badge">היום</div>' : ''}
+            <div class="month-day-num" style="${isToday ? 'margin-top:14px' : ''}">${toGematria(day)}</div>
+            <div class="month-day-range">${unit.t}</div>
+            <div class="month-day-count">${TANYA.parts[unit.part].name}</div>
             <div class="month-done-progress ${set.has(day) ? 'has-progress' : ''}">✓ נלמד</div>
-        </div>`;
-    grid.firstElementChild.onclick = openToday;
+        `;
+        card.onclick = () => openDay(day);
+        grid.appendChild(card);
+    }
 }
 
 // =====================
@@ -272,9 +264,8 @@ function openUnit(u) {
 
 function openDay(day) {
     if (!TANYA) return;
-    day = todayHeb.d; // רק השיעור של היום
-    mode = 'daily';
     switchTab('daily');
+    mode = 'daily';
     currentDay = day;
     const s = shiurForDay(day);
     const paras = shiurParagraphs(s);
