@@ -199,7 +199,7 @@ function updateGeneralProgress() {
     const n = [...getSet(generalKey)].filter(k => keys.has(k)).length;
     document.getElementById('generalProgress').innerHTML = n > 0
         ? `נלמדו <strong>${n}</strong> מתוך ${total} פרקים`
-        : `${total} פרקים · בחר פרק כדי להתחיל`;
+        : 'בחר פרק כדי להתחיל';
     document.getElementById('generalProgressFill').style.width = (n / total * 100) + '%';
 }
 
